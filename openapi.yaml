@@ -1,0 +1,3624 @@
+openapi: 3.1.0
+info:
+  title: Ломбард — серверное API
+  version: 1.0.0
+  description: 'Учебное API по ЛР №2. ВНИМАНИЕ: X-User-Id — упрощённая учебная схема,
+    не для публичного развёртывания. Структуры полей запроса и ответа и коды ошибок
+    перенесены из документа ЛР №2.'
+paths:
+  /factorize/{n}:
+    get:
+      summary: Get Factorization
+      operationId: get_factorization_factorize__n__get
+      parameters:
+      - name: n
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: N
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/register:
+    post:
+      tags:
+      - Ломбард
+      summary: 1. Регистрация (API №2)
+      operationId: register_api_v1_auth_register_post
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                  description: Email, до 320 символов, сохраняется в нижнем регистре
+                password:
+                  type: string
+                  description: От 8 до 128 символов, минимум одна буква и одна цифра
+                fullName:
+                  type: string
+                  description: ФИО, от 1 до 200 символов
+              required:
+              - email
+              - password
+              - fullName
+      responses:
+        '201':
+          description: Учётная запись создана, email ещё не подтверждён
+          content:
+            application/json:
+              schema: &id001
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      accountId:
+                        type: string
+                        format: uuid
+                        description: Идентификатор новой учётной записи
+                      email:
+                        type: string
+                        description: Нормализованный email
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, неверный email или слабый пароль'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, неверный email или слабый пароль
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: 'ALREADY_AUTHENTICATED: В заголовке идентификатор уже вошедшей
+            учётки'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: ALREADY_AUTHENTICATED
+                  message: В заголовке идентификатор уже вошедшей учётки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: 'EMAIL_ALREADY_EXISTS: Такой email уже зарегистрирован'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: EMAIL_ALREADY_EXISTS
+                  message: Такой email уже зарегистрирован
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: *id001
+      description: 1. Регистрация (API №2); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+  /api/v1/auth/confirm-email:
+    post:
+      tags:
+      - Ломбард
+      summary: 2. Подтверждение email (API №3)
+      operationId: confirm_api_v1_auth_confirm_email_post
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                  description: Тот же email, что при регистрации
+              required:
+              - email
+      responses:
+        '200':
+          description: Email подтверждён
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      emailConfirmed:
+                        type: boolean
+                        description: true после нахождения учётки
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Email пустой или неверного формата'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Email пустой или неверного формата
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: 'ALREADY_AUTHENTICATED: В заголовке идентификатор уже вошедшей
+            учётки'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: ALREADY_AUTHENTICATED
+                  message: В заголовке идентификатор уже вошедшей учётки
+        '404':
+          description: 'ACCOUNT_NOT_FOUND: Учётной записи с таким email нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: ACCOUNT_NOT_FOUND
+                  message: Учётной записи с таким email нет
+        '409':
+          description: 'EMAIL_ALREADY_CONFIRMED: Email уже был подтверждён'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: EMAIL_ALREADY_CONFIRMED
+                  message: Email уже был подтверждён
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 2. Подтверждение email (API №3); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Ломбард
+      summary: 3. Авторизация (API №1)
+      operationId: login_api_v1_auth_login_post
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                  description: Email
+                password:
+                  type: string
+                  description: Пароль
+              required:
+              - email
+              - password
+      responses:
+        '200':
+          description: Флаг входа включён
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор учётки
+                      email:
+                        type: string
+                        description: Email
+                      fullName:
+                        type: string
+                        description: ФИО
+                      role:
+                        type: string
+                        description: USER, OPERATOR или ADMIN
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Нет email или пароля'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Нет email или пароля
+        '401':
+          description: 'INVALID_CREDENTIALS: Пара email и пароль не подошла'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: INVALID_CREDENTIALS
+                  message: Пара email и пароль не подошла
+        '403':
+          description: 'EMAIL_NOT_CONFIRMED: Email ещё не подтверждён; ACCOUNT_BLOCKED:
+            Учётная запись заблокирована; ALREADY_AUTHENTICATED: Заголовок уже содержит
+            вошедшую учётку'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: EMAIL_NOT_CONFIRMED
+                  message: Email ещё не подтверждён
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 3. Авторизация (API №1); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+  /api/v1/auth/password-reset:
+    post:
+      tags:
+      - Ломбард
+      summary: 4. Восстановление пароля (API №4)
+      operationId: reset_api_v1_auth_password_reset_post
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                  description: Email существующей учётки
+                newPassword:
+                  type: string
+                  description: Те же правила, что у пароля при регистрации
+              required:
+              - email
+              - newPassword
+      responses:
+        '200':
+          description: Пароль заменён, флаг входа снят
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      passwordChanged:
+                        type: boolean
+                        description: 'true'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Слабый новый пароль или пустые поля'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Слабый новый пароль или пустые поля
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: 'EMAIL_NOT_CONFIRMED: Email учётки не подтверждён; ALREADY_AUTHENTICATED:
+            Заголовок уже содержит вошедшую учётку'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: EMAIL_NOT_CONFIRMED
+                  message: Email учётки не подтверждён
+        '404':
+          description: 'ACCOUNT_NOT_FOUND: Учётной записи нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: ACCOUNT_NOT_FOUND
+                  message: Учётной записи нет
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 4. Восстановление пароля (API №4); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - Ломбард
+      summary: 5. Выход из учётной записи (API №6)
+      operationId: logout_api_v1_auth_logout_post
+      responses:
+        '200':
+          description: Флаг входа снят
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      loggedOut:
+                        type: boolean
+                        description: 'true'
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Описание ошибки
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 5. Выход из учётной записи (API №6); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      requestBody:
+        required: true
+        description: Поля запроса согласно ЛР №2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties: {}
+  /api/v1/account:
+    get:
+      tags:
+      - Ломбард
+      summary: 6. Данные своей учётной записи (API №5)
+      operationId: account_api_v1_account_get
+      responses:
+        '200':
+          description: Профиль возвращён
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор учётки
+                      email:
+                        type: string
+                        description: Email
+                      fullName:
+                        type: string
+                        description: ФИО
+                      role:
+                        type: string
+                        description: USER, OPERATOR или ADMIN
+                      emailConfirmed:
+                        type: boolean
+                        description: Признак подтверждения
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Описание ошибки
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 6. Данные своей учётной записи (API №5); полный контракт описан
+        в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/transaction-statuses:
+    get:
+      tags:
+      - Ломбард
+      summary: 7. Статусы транзакций (API №7)
+      operationId: transaction_statuses_api_v1_transaction_statuses_get
+      responses:
+        '200':
+          description: Список возвращён; если статусов нет, то пустой массив
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          description: Код статуса
+                        title:
+                          type: string
+                          description: Подпись
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Описание ошибки
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 7. Статусы транзакций (API №7); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+  /api/v1/item-statuses:
+    get:
+      tags:
+      - Ломбард
+      summary: 8. Статусы позиций транзакций (API №8)
+      operationId: item_statuses_api_v1_item_statuses_get
+      responses:
+        '200':
+          description: Список возвращён; если статусов нет, то пустой массив
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          description: Код статуса
+                        title:
+                          type: string
+                          description: Подпись
+                        redemptionPercent:
+                          type: integer
+                          description: Вес статуса, от 0 до 100
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Описание ошибки
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 8. Статусы позиций транзакций (API №8); полный контракт описан
+        в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/categories:
+    get:
+      tags:
+      - Ломбард
+      summary: 9. Список категорий (API №9)
+      operationId: list_categories_api_v1_categories_get
+      responses:
+        '200':
+          description: Список возвращён; если категорий нет, то пустой массив
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: Идентификатор категории
+                        name:
+                          type: string
+                          description: Название
+                        description:
+                          type:
+                          - string
+                          - 'null'
+                          description: Описание
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Описание ошибки
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 9. Список категорий (API №9); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+    post:
+      tags:
+      - Ломбард
+      summary: 11. Создание категории (API №11)
+      operationId: create_category_api_v1_categories_post
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name:
+                  type: string
+                  description: От 1 до 100 символов, уникальное
+                description:
+                  type: string
+                  description: До 500 символов
+              required:
+              - name
+      responses:
+        '201':
+          description: Категория создана
+          content:
+            application/json:
+              schema: &id002
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор категории
+                      name:
+                        type: string
+                        description: Название
+                      description:
+                        type:
+                        - string
+                        - 'null'
+                        description: Описание
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: 'CATEGORY_ALREADY_EXISTS: Категория с таким названием уже есть'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CATEGORY_ALREADY_EXISTS
+                  message: Категория с таким названием уже есть
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: *id002
+      description: 11. Создание категории (API №11); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/categories/{categoryId}:
+    get:
+      tags:
+      - Ломбард
+      summary: 10. Одна категория (API №10)
+      operationId: get_category_api_v1_categories__categoryId__get
+      parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Categoryid
+      responses:
+        '200':
+          description: Категория возвращена; если её нет, то data — пустой объект
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор категории
+                      name:
+                        type: string
+                        description: Название
+                      description:
+                        type:
+                        - string
+                        - 'null'
+                        description: Описание
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Неверный формат поля или идентификатора
+            в пути'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Неверный формат поля или идентификатора в пути
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 10. Одна категория (API №10); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+    patch:
+      tags:
+      - Ломбард
+      summary: 12. Редактирование категории (API №12)
+      operationId: update_category_api_v1_categories__categoryId__patch
+      parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Categoryid
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name:
+                  type: string
+                  description: От 1 до 100 символов, уникальное
+                description:
+                  type: string
+                  description: До 500 символов
+      responses:
+        '200':
+          description: Категория изменена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор категории
+                      name:
+                        type: string
+                        description: Название
+                      description:
+                        type:
+                        - string
+                        - 'null'
+                        description: Описание
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'CATEGORY_NOT_FOUND: Категории нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CATEGORY_NOT_FOUND
+                  message: Категории нет
+        '409':
+          description: 'CATEGORY_ALREADY_EXISTS: Новое название уже занято'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CATEGORY_ALREADY_EXISTS
+                  message: Новое название уже занято
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 12. Редактирование категории (API №12); полный контракт описан
+        в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+    delete:
+      tags:
+      - Ломбард
+      summary: 13. Удаление категории (API №13)
+      operationId: delete_category_api_v1_categories__categoryId__delete
+      parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Categoryid
+      responses:
+        '200':
+          description: Категория удалена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      deleted:
+                        type: boolean
+                        description: 'true'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Неверный формат поля или идентификатора
+            в пути'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Неверный формат поля или идентификатора в пути
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'CATEGORY_NOT_FOUND: Категории нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CATEGORY_NOT_FOUND
+                  message: Категории нет
+        '409':
+          description: 'CATEGORY_HAS_PLEDGE_ITEMS: В категории есть предметы залога'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CATEGORY_HAS_PLEDGE_ITEMS
+                  message: В категории есть предметы залога
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 13. Удаление категории (API №13); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/pledge-items:
+    get:
+      tags:
+      - Ломбард
+      summary: 14. Список предметов залога (API №14)
+      operationId: list_pledges_api_v1_pledge_items_get
+      parameters:
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Categoryid
+      responses:
+        '200':
+          description: Список возвращён; если предметов залога нет, то пустой массив
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: Идентификатор предмета залога
+                        categoryId:
+                          type: string
+                          format: uuid
+                          description: Категория
+                        categoryName:
+                          type: string
+                          description: Название категории
+                        name:
+                          type: string
+                          description: Название
+                        description:
+                          type:
+                          - string
+                          - 'null'
+                          description: Описание
+                        estimatedPrice:
+                          type: number
+                          description: Ориентировочная оценка за единицу, руб.
+                        weightGrams:
+                          type: integer
+                          description: Вес, г
+                        isAccepted:
+                          type: boolean
+                          description: Принимается ли в залог
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Неверный формат categoryId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Неверный формат categoryId
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 14. Список предметов залога (API №14); полный контракт описан в
+        лабораторной работе № 2 «Ломбард».
+    post:
+      tags:
+      - Ломбард
+      summary: 16. Создание предмета залога (API №16)
+      operationId: create_pledge_api_v1_pledge_items_post
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                categoryId:
+                  type: string
+                  format: uuid
+                  description: Существующая категория
+                name:
+                  type: string
+                  description: От 1 до 200 символов
+                description:
+                  type: string
+                  description: До 1000 символов
+                estimatedPrice:
+                  type: number
+                  description: Больше 0, до двух знаков после запятой
+                weightGrams:
+                  type: integer
+                  description: Больше 0
+                isAccepted:
+                  type: boolean
+                  description: По умолчанию true
+              required:
+              - categoryId
+              - name
+              - estimatedPrice
+              - weightGrams
+      responses:
+        '201':
+          description: Предмет залога создан
+          content:
+            application/json:
+              schema: &id003
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор предмета залога
+                      categoryId:
+                        type: string
+                        format: uuid
+                        description: Категория
+                      categoryName:
+                        type: string
+                        description: Название категории
+                      name:
+                        type: string
+                        description: Название
+                      description:
+                        type:
+                        - string
+                        - 'null'
+                        description: Описание
+                      estimatedPrice:
+                        type: number
+                        description: Ориентировочная оценка за единицу, руб.
+                      weightGrams:
+                        type: integer
+                        description: Вес, г
+                      isAccepted:
+                        type: boolean
+                        description: Принимается ли в залог
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'CATEGORY_NOT_FOUND: Указанной категории нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CATEGORY_NOT_FOUND
+                  message: Указанной категории нет
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: *id003
+      description: 16. Создание предмета залога (API №16); полный контракт описан
+        в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/pledge-items/{pledgeItemId}:
+    get:
+      tags:
+      - Ломбард
+      summary: 15. Один предмет залога (API №15)
+      operationId: get_pledge_api_v1_pledge_items__pledgeItemId__get
+      parameters:
+      - name: pledgeItemId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Pledgeitemid
+      responses:
+        '200':
+          description: Предмет залога возвращён; если его нет, то data — пустой объект
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор предмета залога
+                      categoryId:
+                        type: string
+                        format: uuid
+                        description: Категория
+                      categoryName:
+                        type: string
+                        description: Название категории
+                      name:
+                        type: string
+                        description: Название
+                      description:
+                        type:
+                        - string
+                        - 'null'
+                        description: Описание
+                      estimatedPrice:
+                        type: number
+                        description: Ориентировочная оценка за единицу, руб.
+                      weightGrams:
+                        type: integer
+                        description: Вес, г
+                      isAccepted:
+                        type: boolean
+                        description: Принимается ли в залог
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Неверный формат поля или идентификатора
+            в пути'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Неверный формат поля или идентификатора в пути
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Описание ошибки
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 15. Один предмет залога (API №15); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+    patch:
+      tags:
+      - Ломбард
+      summary: 17. Редактирование предмета залога (API №17)
+      operationId: update_pledge_api_v1_pledge_items__pledgeItemId__patch
+      parameters:
+      - name: pledgeItemId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Pledgeitemid
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                categoryId:
+                  type: string
+                  format: uuid
+                  description: Существующая категория
+                name:
+                  type: string
+                  description: От 1 до 200 символов
+                description:
+                  type: string
+                  description: До 1000 символов
+                estimatedPrice:
+                  type: number
+                  description: Больше 0, до двух знаков после запятой
+                weightGrams:
+                  type: integer
+                  description: Больше 0
+                isAccepted:
+                  type: boolean
+                  description: Принимается ли в залог
+      responses:
+        '200':
+          description: Предмет залога изменён
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор предмета залога
+                      categoryId:
+                        type: string
+                        format: uuid
+                        description: Категория
+                      categoryName:
+                        type: string
+                        description: Название категории
+                      name:
+                        type: string
+                        description: Название
+                      description:
+                        type:
+                        - string
+                        - 'null'
+                        description: Описание
+                      estimatedPrice:
+                        type: number
+                        description: Ориентировочная оценка за единицу, руб.
+                      weightGrams:
+                        type: integer
+                        description: Вес, г
+                      isAccepted:
+                        type: boolean
+                        description: Принимается ли в залог
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'PLEDGE_ITEM_NOT_FOUND: Предмета залога нет; CATEGORY_NOT_FOUND:
+            Указанной категории нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: PLEDGE_ITEM_NOT_FOUND
+                  message: Предмета залога нет
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 17. Редактирование предмета залога (API №17); полный контракт описан
+        в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+    delete:
+      tags:
+      - Ломбард
+      summary: 18. Удаление предмета залога (API №18)
+      operationId: delete_pledge_api_v1_pledge_items__pledgeItemId__delete
+      parameters:
+      - name: pledgeItemId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Pledgeitemid
+      responses:
+        '200':
+          description: Предмет залога удалён
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      deleted:
+                        type: boolean
+                        description: 'true'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Неверный формат поля или идентификатора
+            в пути'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Неверный формат поля или идентификатора в пути
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'PLEDGE_ITEM_NOT_FOUND: Предмета залога нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: PLEDGE_ITEM_NOT_FOUND
+                  message: Предмета залога нет
+        '409':
+          description: 'PLEDGE_ITEM_IN_TRANSACTIONS: Предмет залога входит в позиции
+            транзакций'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: PLEDGE_ITEM_IN_TRANSACTIONS
+                  message: Предмет залога входит в позиции транзакций
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 18. Удаление предмета залога (API №18); полный контракт описан
+        в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/transactions:
+    get:
+      tags:
+      - Ломбард
+      summary: 19. Список транзакций (API №19)
+      operationId: list_transactions_api_v1_transactions_get
+      parameters:
+      - name: statusCode
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Statuscode
+      responses:
+        '200':
+          description: Список возвращён; если транзакций нет, то пустой массив
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: Идентификатор транзакции
+                        accountId:
+                          type: string
+                          format: uuid
+                          description: Учётная запись Пользователя
+                        statusCode:
+                          type: string
+                          description: Код статуса транзакции
+                        statusTitle:
+                          type: string
+                          description: Подпись статуса
+                        issueDate:
+                          type: string
+                          format: date
+                          description: Дата оформления
+                        returnDate:
+                          type: string
+                          format: date
+                          description: Дата возврата займа
+                        loanRatioPercent:
+                          type: integer
+                          description: Доля оценки, выдаваемая в заём, %
+                        dailyRatePercent:
+                          type: number
+                          description: Ставка за день, %
+                        comment:
+                          type:
+                          - string
+                          - 'null'
+                          description: Комментарий
+                        completedAt:
+                          type:
+                          - string
+                          - 'null'
+                          format: date-time
+                          description: Момент выкупа или реализации
+                        appraisalAmount:
+                          type: number
+                          description: Вычисляемая оценочная стоимость
+                        loanAmount:
+                          type: number
+                          description: Вычисляемая сумма займа
+                        repaymentAmount:
+                          type: number
+                          description: Вычисляемая сумма к возврату
+                        redemptionPercent:
+                          type: integer
+                          description: Вычисляемый процент выкупа
+                        createdAt:
+                          type: string
+                          format: date-time
+                          description: Дата создания
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Неизвестный statusCode'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Неизвестный statusCode
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 19. Список транзакций (API №19); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      security:
+      - UserId: []
+    post:
+      tags:
+      - Ломбард
+      summary: 21. Создание транзакции (API №21)
+      operationId: create_transaction_api_v1_transactions_post
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                accountId:
+                  type: string
+                  format: uuid
+                  description: Учётная запись с ролью USER
+                returnDate:
+                  type: string
+                  format: date
+                  description: Позже текущей даты
+                loanRatioPercent:
+                  type: integer
+                  description: От 1 до 100
+                dailyRatePercent:
+                  type: number
+                  description: От 0 до 10, до двух знаков после запятой
+                comment:
+                  type: string
+                  description: До 500 символов
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      pledgeItemId:
+                        type: string
+                        format: uuid
+                      quantity:
+                        type: integer
+                      unitValue:
+                        type: number
+                  description: 'Позиции: pledgeItemId (принимаемый предмет залога,
+                    без повторов), quantity (от 1 до 1000), unitValue (больше 0, необязательно)'
+              required:
+              - accountId
+              - returnDate
+              - loanRatioPercent
+              - dailyRatePercent
+      responses:
+        '201':
+          description: Транзакция создана
+          content:
+            application/json:
+              schema: &id004
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор транзакции
+                      accountId:
+                        type: string
+                        format: uuid
+                        description: Учётная запись Пользователя
+                      statusCode:
+                        type: string
+                        description: Код статуса транзакции
+                      statusTitle:
+                        type: string
+                        description: Подпись статуса
+                      issueDate:
+                        type: string
+                        format: date
+                        description: Дата оформления
+                      returnDate:
+                        type: string
+                        format: date
+                        description: Дата возврата займа
+                      loanRatioPercent:
+                        type: integer
+                        description: Доля оценки, выдаваемая в заём, %
+                      dailyRatePercent:
+                        type: number
+                        description: Ставка за день, %
+                      comment:
+                        type:
+                        - string
+                        - 'null'
+                        description: Комментарий
+                      completedAt:
+                        type:
+                        - string
+                        - 'null'
+                        format: date-time
+                        description: Момент выкупа или реализации
+                      appraisalAmount:
+                        type: number
+                        description: Вычисляемая оценочная стоимость
+                      loanAmount:
+                        type: number
+                        description: Вычисляемая сумма займа
+                      repaymentAmount:
+                        type: number
+                        description: Вычисляемая сумма к возврату
+                      redemptionPercent:
+                        type: integer
+                        description: Вычисляемый процент выкупа
+                      createdAt:
+                        type: string
+                        format: date-time
+                        description: Дата создания
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              description: Идентификатор позиции
+                            transactionId:
+                              type: string
+                              format: uuid
+                              description: Транзакция
+                            pledgeItemId:
+                              type: string
+                              format: uuid
+                              description: Предмет залога
+                            pledgeItemName:
+                              type: string
+                              description: Название предмета залога
+                            quantity:
+                              type: integer
+                              description: Количество
+                            unitValue:
+                              type: number
+                              description: Оценка единицы, зафиксированная в позиции
+                            lineAmount:
+                              type: number
+                              description: quantity × unitValue
+                            statusCode:
+                              type: string
+                              description: Код статуса позиции
+                            statusTitle:
+                              type: string
+                              description: Подпись статуса
+                          description: Позиции транзакции, поля описаны ниже
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'ACCOUNT_NOT_FOUND: Нет учётной записи с ролью USER; PLEDGE_ITEM_NOT_FOUND:
+            Предмета залога из items нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: ACCOUNT_NOT_FOUND
+                  message: Нет учётной записи с ролью USER
+        '409':
+          description: 'PLEDGE_ITEM_NOT_ACCEPTED: Предмет залога из items не принимается;
+            TRANSACTION_ITEM_ALREADY_EXISTS: Один предмет залога указан в items дважды'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: PLEDGE_ITEM_NOT_ACCEPTED
+                  message: Предмет залога из items не принимается
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: *id004
+      description: 21. Создание транзакции (API №21); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/transactions/{transactionId}:
+    get:
+      tags:
+      - Ломбард
+      summary: 20. Одна транзакция (API №20)
+      operationId: get_transaction_api_v1_transactions__transactionId__get
+      parameters:
+      - name: transactionId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Transactionid
+      responses:
+        '200':
+          description: Транзакция возвращена; если её нет, то data — пустой объект
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор транзакции
+                      accountId:
+                        type: string
+                        format: uuid
+                        description: Учётная запись Пользователя
+                      statusCode:
+                        type: string
+                        description: Код статуса транзакции
+                      statusTitle:
+                        type: string
+                        description: Подпись статуса
+                      issueDate:
+                        type: string
+                        format: date
+                        description: Дата оформления
+                      returnDate:
+                        type: string
+                        format: date
+                        description: Дата возврата займа
+                      loanRatioPercent:
+                        type: integer
+                        description: Доля оценки, выдаваемая в заём, %
+                      dailyRatePercent:
+                        type: number
+                        description: Ставка за день, %
+                      comment:
+                        type:
+                        - string
+                        - 'null'
+                        description: Комментарий
+                      completedAt:
+                        type:
+                        - string
+                        - 'null'
+                        format: date-time
+                        description: Момент выкупа или реализации
+                      appraisalAmount:
+                        type: number
+                        description: Вычисляемая оценочная стоимость
+                      loanAmount:
+                        type: number
+                        description: Вычисляемая сумма займа
+                      repaymentAmount:
+                        type: number
+                        description: Вычисляемая сумма к возврату
+                      redemptionPercent:
+                        type: integer
+                        description: Вычисляемый процент выкупа
+                      createdAt:
+                        type: string
+                        format: date-time
+                        description: Дата создания
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              description: Идентификатор позиции
+                            transactionId:
+                              type: string
+                              format: uuid
+                              description: Транзакция
+                            pledgeItemId:
+                              type: string
+                              format: uuid
+                              description: Предмет залога
+                            pledgeItemName:
+                              type: string
+                              description: Название предмета залога
+                            quantity:
+                              type: integer
+                              description: Количество
+                            unitValue:
+                              type: number
+                              description: Оценка единицы, зафиксированная в позиции
+                            lineAmount:
+                              type: number
+                              description: quantity × unitValue
+                            statusCode:
+                              type: string
+                              description: Код статуса позиции
+                            statusTitle:
+                              type: string
+                              description: Подпись статуса
+                          description: Позиции транзакции, поля описаны ниже
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Неверный формат поля или идентификатора
+            в пути'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Неверный формат поля или идентификатора в пути
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Описание ошибки
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 20. Одна транзакция (API №20); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      security:
+      - UserId: []
+    patch:
+      tags:
+      - Ломбард
+      summary: 22. Редактирование транзакции (API №22)
+      operationId: update_transaction_api_v1_transactions__transactionId__patch
+      parameters:
+      - name: transactionId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Transactionid
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                statusCode:
+                  type: string
+                  description: Код из transaction_statuses. SOLD — только из OVERDUE
+                    и не раньше чем через месяц после returnDate
+                returnDate:
+                  type: string
+                  format: date
+                  description: Позже issueDate. Перенос на более позднюю дату у ACTIVE
+                    или OVERDUE без statusCode даёт статус EXTENDED
+                comment:
+                  type: string
+                  description: До 500 символов
+                addItems:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      pledgeItemId:
+                        type: string
+                        format: uuid
+                      quantity:
+                        type: integer
+                      unitValue:
+                        type: number
+                  description: 'Новые позиции: pledgeItemId, quantity, unitValue (необязательно)'
+                updateItems:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      quantity:
+                        type: integer
+                      statusCode:
+                        type: string
+                  description: 'Изменяемые позиции: id, quantity, statusCode (код
+                    из item_statuses)'
+                removeItemIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  description: Идентификаторы удаляемых позиций
+      responses:
+        '200':
+          description: Транзакция изменена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор транзакции
+                      accountId:
+                        type: string
+                        format: uuid
+                        description: Учётная запись Пользователя
+                      statusCode:
+                        type: string
+                        description: Код статуса транзакции
+                      statusTitle:
+                        type: string
+                        description: Подпись статуса
+                      issueDate:
+                        type: string
+                        format: date
+                        description: Дата оформления
+                      returnDate:
+                        type: string
+                        format: date
+                        description: Дата возврата займа
+                      loanRatioPercent:
+                        type: integer
+                        description: Доля оценки, выдаваемая в заём, %
+                      dailyRatePercent:
+                        type: number
+                        description: Ставка за день, %
+                      comment:
+                        type:
+                        - string
+                        - 'null'
+                        description: Комментарий
+                      completedAt:
+                        type:
+                        - string
+                        - 'null'
+                        format: date-time
+                        description: Момент выкупа или реализации
+                      appraisalAmount:
+                        type: number
+                        description: Вычисляемая оценочная стоимость
+                      loanAmount:
+                        type: number
+                        description: Вычисляемая сумма займа
+                      repaymentAmount:
+                        type: number
+                        description: Вычисляемая сумма к возврату
+                      redemptionPercent:
+                        type: integer
+                        description: Вычисляемый процент выкупа
+                      createdAt:
+                        type: string
+                        format: date-time
+                        description: Дата создания
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              description: Идентификатор позиции
+                            transactionId:
+                              type: string
+                              format: uuid
+                              description: Транзакция
+                            pledgeItemId:
+                              type: string
+                              format: uuid
+                              description: Предмет залога
+                            pledgeItemName:
+                              type: string
+                              description: Название предмета залога
+                            quantity:
+                              type: integer
+                              description: Количество
+                            unitValue:
+                              type: number
+                              description: Оценка единицы, зафиксированная в позиции
+                            lineAmount:
+                              type: number
+                              description: quantity × unitValue
+                            statusCode:
+                              type: string
+                              description: Код статуса позиции
+                            statusTitle:
+                              type: string
+                              description: Подпись статуса
+                          description: Позиции транзакции, поля описаны ниже
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'TRANSACTION_NOT_FOUND: Транзакции нет; TRANSACTION_ITEM_NOT_FOUND:
+            Позиции из updateItems или removeItemIds в транзакции нет; PLEDGE_ITEM_NOT_FOUND:
+            Предмета залога из addItems нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TRANSACTION_NOT_FOUND
+                  message: Транзакции нет
+        '409':
+          description: 'TRANSACTION_CLOSED: Транзакция в статусе REDEEMED или SOLD;
+            PLEDGE_ITEM_NOT_ACCEPTED: Предмет залога из addItems не принимается; TRANSACTION_ITEM_ALREADY_EXISTS:
+            Такой предмет залога уже есть в транзакции; SALE_NOT_ALLOWED: Реализация
+            не из OVERDUE или раньше чем через месяц после returnDate'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TRANSACTION_CLOSED
+                  message: Транзакция в статусе REDEEMED или SOLD
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 22. Редактирование транзакции (API №22); полный контракт описан
+        в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/users/{userId}/transactions/{transactionId}:
+    patch:
+      tags:
+      - Ломбард
+      summary: 23. Редактирование транзакций у пользователей (API №23)
+      operationId: update_user_transaction_api_v1_users__userId__transactions__transactionId__patch
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Userid
+      - name: transactionId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Transactionid
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                returnDate:
+                  type: string
+                  format: date
+                  description: Позже issueDate
+                comment:
+                  type: string
+                  description: До 500 символов
+      responses:
+        '200':
+          description: Транзакция изменена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор транзакции
+                      accountId:
+                        type: string
+                        format: uuid
+                        description: Учётная запись Пользователя
+                      statusCode:
+                        type: string
+                        description: Код статуса транзакции
+                      statusTitle:
+                        type: string
+                        description: Подпись статуса
+                      issueDate:
+                        type: string
+                        format: date
+                        description: Дата оформления
+                      returnDate:
+                        type: string
+                        format: date
+                        description: Дата возврата займа
+                      loanRatioPercent:
+                        type: integer
+                        description: Доля оценки, выдаваемая в заём, %
+                      dailyRatePercent:
+                        type: number
+                        description: Ставка за день, %
+                      comment:
+                        type:
+                        - string
+                        - 'null'
+                        description: Комментарий
+                      completedAt:
+                        type:
+                        - string
+                        - 'null'
+                        format: date-time
+                        description: Момент выкупа или реализации
+                      appraisalAmount:
+                        type: number
+                        description: Вычисляемая оценочная стоимость
+                      loanAmount:
+                        type: number
+                        description: Вычисляемая сумма займа
+                      repaymentAmount:
+                        type: number
+                        description: Вычисляемая сумма к возврату
+                      redemptionPercent:
+                        type: integer
+                        description: Вычисляемый процент выкупа
+                      createdAt:
+                        type: string
+                        format: date-time
+                        description: Дата создания
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              description: Идентификатор позиции
+                            transactionId:
+                              type: string
+                              format: uuid
+                              description: Транзакция
+                            pledgeItemId:
+                              type: string
+                              format: uuid
+                              description: Предмет залога
+                            pledgeItemName:
+                              type: string
+                              description: Название предмета залога
+                            quantity:
+                              type: integer
+                              description: Количество
+                            unitValue:
+                              type: number
+                              description: Оценка единицы, зафиксированная в позиции
+                            lineAmount:
+                              type: number
+                              description: quantity × unitValue
+                            statusCode:
+                              type: string
+                              description: Код статуса позиции
+                            statusTitle:
+                              type: string
+                              description: Подпись статуса
+                          description: Позиции транзакции, поля описаны ниже
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'TRANSACTION_NOT_FOUND: У этого Пользователя нет такой транзакции'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TRANSACTION_NOT_FOUND
+                  message: У этого Пользователя нет такой транзакции
+        '409':
+          description: 'TRANSACTION_CLOSED: Транзакция в статусе REDEEMED или SOLD'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TRANSACTION_CLOSED
+                  message: Транзакция в статусе REDEEMED или SOLD
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 23. Редактирование транзакций у пользователей (API №23); полный
+        контракт описан в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/operators:
+    get:
+      tags:
+      - Ломбард
+      summary: 24. Список Операторов (API №24)
+      operationId: list_operators_api_v1_operators_get
+      responses:
+        '200':
+          description: Список возвращён; если Операторов нет, то пустой массив
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: Идентификатор
+                        email:
+                          type: string
+                          description: Email
+                        fullName:
+                          type: string
+                          description: ФИО
+                        role:
+                          type: string
+                          description: Всегда OPERATOR
+                        emailConfirmed:
+                          type: boolean
+                          description: Всегда true
+                        isBlocked:
+                          type: boolean
+                          description: Признак блокировки
+                        createdAt:
+                          type: string
+                          format: date-time
+                          description: Дата создания
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Описание ошибки
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 24. Список Операторов (API №24); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      security:
+      - UserId: []
+    post:
+      tags:
+      - Ломбард
+      summary: 26. Создание Оператора (API №26)
+      operationId: create_operator_api_v1_operators_post
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                  description: Email, до 320 символов
+                password:
+                  type: string
+                  description: От 8 до 128 символов, минимум одна буква и одна цифра
+                fullName:
+                  type: string
+                  description: ФИО, от 1 до 200 символов
+              required:
+              - email
+              - password
+              - fullName
+      responses:
+        '201':
+          description: Оператор создан
+          content:
+            application/json:
+              schema: &id005
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор
+                      email:
+                        type: string
+                        description: Email
+                      fullName:
+                        type: string
+                        description: ФИО
+                      role:
+                        type: string
+                        description: Всегда OPERATOR
+                      emailConfirmed:
+                        type: boolean
+                        description: Всегда true
+                      isBlocked:
+                        type: boolean
+                        description: Признак блокировки
+                      createdAt:
+                        type: string
+                        format: date-time
+                        description: Дата создания
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: 'EMAIL_ALREADY_EXISTS: Email уже занят'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: EMAIL_ALREADY_EXISTS
+                  message: Email уже занят
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: *id005
+      description: 26. Создание Оператора (API №26); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      security:
+      - UserId: []
+  /api/v1/operators/{operatorId}:
+    get:
+      tags:
+      - Ломбард
+      summary: 25. Один Оператор (API №25)
+      operationId: get_operator_api_v1_operators__operatorId__get
+      parameters:
+      - name: operatorId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Operatorid
+      responses:
+        '200':
+          description: Оператор возвращён; если его нет, то data — пустой объект
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор
+                      email:
+                        type: string
+                        description: Email
+                      fullName:
+                        type: string
+                        description: ФИО
+                      role:
+                        type: string
+                        description: Всегда OPERATOR
+                      emailConfirmed:
+                        type: boolean
+                        description: Всегда true
+                      isBlocked:
+                        type: boolean
+                        description: Признак блокировки
+                      createdAt:
+                        type: string
+                        format: date-time
+                        description: Дата создания
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Неверный формат поля или идентификатора
+            в пути'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Неверный формат поля или идентификатора в пути
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Описание ошибки
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Описание ошибки
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 25. Один Оператор (API №25); полный контракт описан в лабораторной
+        работе № 2 «Ломбард».
+      security:
+      - UserId: []
+    patch:
+      tags:
+      - Ломбард
+      summary: 27. Редактирование Оператора (API №27)
+      operationId: update_operator_api_v1_operators__operatorId__patch
+      parameters:
+      - name: operatorId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Operatorid
+      requestBody:
+        required: true
+        description: Параметры согласно ЛР № 2
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                  description: Email, до 320 символов
+                password:
+                  type: string
+                  description: От 8 до 128 символов, минимум одна буква и одна цифра
+                fullName:
+                  type: string
+                  description: ФИО, от 1 до 200 символов
+                isBlocked:
+                  type: boolean
+                  description: Блокировка учётной записи
+      responses:
+        '200':
+          description: Оператор изменён
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Идентификатор
+                      email:
+                        type: string
+                        description: Email
+                      fullName:
+                        type: string
+                        description: ФИО
+                      role:
+                        type: string
+                        description: Всегда OPERATOR
+                      emailConfirmed:
+                        type: boolean
+                        description: Всегда true
+                      isBlocked:
+                        type: boolean
+                        description: Признак блокировки
+                      createdAt:
+                        type: string
+                        format: date-time
+                        description: Дата создания
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: 'VALIDATION_ERROR: Пустое тело, лишние или неверные значения
+            полей'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Пустое тело, лишние или неверные значения полей
+        '401':
+          description: 'UNAUTHORIZED: Нет заголовка, учётки нет или вход не выполнен'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: Нет заголовка, учётки нет или вход не выполнен
+        '403':
+          description: 'FORBIDDEN: Роль не имеет права на операцию'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: Роль не имеет права на операцию
+        '404':
+          description: 'OPERATOR_NOT_FOUND: Оператора нет'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: OPERATOR_NOT_FOUND
+                  message: Оператора нет
+        '409':
+          description: 'EMAIL_ALREADY_EXISTS: Email уже занят'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: EMAIL_ALREADY_EXISTS
+                  message: Email уже занят
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Описание ошибки
+      description: 27. Редактирование Оператора (API №27); полный контракт описан
+        в лабораторной работе № 2 «Ломбард».
+      security:
+      - UserId: []
+components:
+  schemas:
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    ApiError:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              description: Стабильный код ошибки
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+    ApiSuccess:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          description: Данные запрошенного ресурса, подробный формат приведён в ЛР
+            №2
+  securitySchemes:
+    UserId:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: Учебный идентификатор вошедшей учётной записи.
+servers:
+- url: http://localhost:8000
+  description: Локально / Docker Compose
